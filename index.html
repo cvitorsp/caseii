@@ -35,8 +35,11 @@ h1{
 
 .simwrap{
   position:relative;
-  display:inline-block;
-  padding:clamp(80px,15vw,120px) clamp(90px,19vw,170px);
+  display:inline-flex;
+  align-items:center;
+  gap:clamp(14px,3vw,28px);
+  margin-top:clamp(24px,5vw,48px);
+  padding:clamp(30px,6vw,50px) clamp(30px,6vw,60px);
 }
 
 .arrow{
@@ -87,9 +90,7 @@ h1{
 @keyframes simGrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 
 #nao{
-  position:fixed;
-  bottom:12%;
-  right:8%;
+  position:relative;
   z-index:50;
   color:#c9c9dd;
   border:2px solid #6f6f92;
@@ -97,9 +98,12 @@ h1{
   box-shadow:0 6px 24px rgba(0,0,0,.45);
   transition:left .13s ease, top .13s ease, transform .2s ease;
 }
+#nao.fixed{
+  position:fixed;
+}
 
 #taunt{
-  margin-top:6px;
+  margin-top:14px;
   color:#ffd6e7;
   font-size:clamp(.85rem,2.4vw,1.1rem);
   font-weight:600;
@@ -132,7 +136,7 @@ h1{
 <div class="wrap">
   <div class="ring">💍</div>
   <h1>VOCÊ ACEITA SE CASAR COMIGO?</h1>
-  <div class="simwrap">
+  <div class="simwrap" id="simwrap">
     <span class="arrow a1">➜</span>
     <span class="arrow a2">➜</span>
     <span class="arrow a3">➜</span>
@@ -140,11 +144,10 @@ h1{
     <span class="arrow a5">➜</span>
     <span class="arrow a6">➜</span>
     <button id="sim">SIM 💍</button>
+    <button id="nao">NÃO 😳</button>
   </div>
   <p id="taunt">Clique no SIM 😌</p>
 </div>
-
-<button id="nao">NÃO 😳</button>
 
 <script>
 const sim = document.getElementById('sim');
@@ -185,6 +188,14 @@ function overlap(x, y, w, h, r) {
 function flee(e) {
   if (e && e.cancelable) e.preventDefault();
 
+  if (!moved) {
+    const r = nao.getBoundingClientRect();
+    nao.classList.add('fixed');
+    nao.style.left = r.left + 'px';
+    nao.style.top = r.top + 'px';
+    moved = true;
+  }
+
   const pad = 14;
   const w = nao.offsetWidth;
   const h = nao.offsetHeight;
@@ -192,7 +203,7 @@ function flee(e) {
   const maxY = Math.max(pad, window.innerHeight - h - pad);
 
   const sr = sim.getBoundingClientRect();
-  const safeSim = { left: sr.left - 50, right: sr.right + 50, top: sr.top - 50, bottom: sr.bottom + 50 };
+  const safeSim = { left: sr.left - 60, right: sr.right + 60, top: sr.top - 60, bottom: sr.bottom + 60 };
 
   let x = pad, y = pad;
   for (let i = 0; i < 80; i++) {
@@ -200,12 +211,6 @@ function flee(e) {
     y = pad + Math.random() * (maxY - pad);
     const farFromPointer = Math.hypot(x + w / 2 - mx, y + h / 2 - my) > 160;
     if (farFromPointer && !overlap(x, y, w, h, safeSim)) break;
-  }
-
-  if (!moved) {
-    nao.style.bottom = 'auto';
-    nao.style.right = 'auto';
-    moved = true;
   }
 
   nao.style.left = x + 'px';
